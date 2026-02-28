@@ -49,8 +49,8 @@ const productSchema = new Schema<IProduct>({
 productSchema.post("findOneAndDelete", async function (doc) {
   if (!doc) return;
 
-  const file = path.basename(doc.image);
-  const filePath = path.resolve("images", file);
+  const file = path.basename(doc.image.fileName);
+  const filePath = path.resolve(__dirname, "../../public/images", file);
 
   try {
     await fs.promises.unlink(filePath);

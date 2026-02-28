@@ -17,20 +17,14 @@ import { auth } from "../middlewares/auth";
 const productRouter = Router();
 
 productRouter.get("/product", getProducts);
-productRouter.post("/product", auth, productBodyValidator, createProduct);
-productRouter.delete(
-  "/product/:productId",
-  auth,
-  productIdValidator,
-  deleteProduct,
-);
+productRouter.post("/product", productBodyValidator, createProduct);
+productRouter.delete("/product/:productId", productIdValidator, deleteProduct);
 productRouter.patch(
   "/product/:productId",
-  auth,
   productIdValidator,
   updateProductBodyValidator,
   updateProduct,
 );
-productRouter.post("/upload", auth, fileMiddleware.single("file"), uploadFile);
+productRouter.post("/upload", fileMiddleware.single("file"), uploadFile);
 
 export default productRouter;

@@ -29,13 +29,15 @@ export const createProduct = async (
 
   const tempPath = path.resolve("temp", fileName);
   const finalPath = path.resolve(
-    path.join(__dirname, "../../../frontend/public/images"),
+    path.join(__dirname, "../../public/images"),
     fileName,
   );
 
-  await fs.promises.rename(tempPath, finalPath).catch(() => {
+  try {
+    await fs.promises.rename(tempPath, finalPath);
+  } catch (err) {
     return next(new BadRequestError("Файл не найден во временной папке"));
-  });
+  }
 
   try {
     const product = await productModel.create({
@@ -85,8 +87,8 @@ export const updateProduct = async (
       const fileName = path.basename(image.fileName);
       const tempPath = path.resolve(process.cwd(), "temp", fileName);
       const finalPath = path.resolve(
-        process.cwd(),
-        "../frontend/public/images",
+        __dirname,
+        "../../public/images",
         fileName,
       );
 
@@ -137,20 +139,6 @@ export const deleteProduct = async (
     const deletedProduct = await productModel.findByIdAndDelete(productId);
     if (!deletedProduct) {
       return next(new BadRequestError("Товар не найден"));
-    }
-
-    if (deletedProduct.image?.fileName) {
-      const fileName = path.basename(deletedProduct.image.fileName);
-      const filePath = path.resolve(
-        process.cwd(),
-        "../frontend/public/images",
-        fileName,
-      );
-      if (fs.existsSync(filePath)) {
-        await fs.promises.unlink(filePath).catch(() => {
-          console.warn(`Не удалось удалить файл: ${fileName}`);
-        });
-      }
     }
 
     res.status(200).json(deletedProduct);
